@@ -1,0 +1,39 @@
+version: "3.9"
+services:
+  mysql:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-pgm_db}
+      MYSQL_USER: ${DB_USERNAME:-pgm_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pgm_pass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    environment:
+      NODE_ENV: production
+      APP_PORT: 3000
+      GLOBAL_PREFIX: api
+      API_VERSION: 1
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME:-pgm_user}
+      DB_PASSWORD: ${DB_PASSWORD:-pgm_pass}
+      DB_DATABASE: ${DB_DATABASE:-pgm_db}
+      DB_SYNCHRONIZE: "true"
+      JWT_SECRET: ${JWT_SECRET:-una_clave_larga_y_segura}
+      JWT_EXPIRES_IN: 1h
+      JWT_ISSUER: pgm-auth-service
+      JWT_AUDIENCE: pgm-frontend
+    ports:
+      - "3000:3000"
+volumes:
+  mysql_data:
